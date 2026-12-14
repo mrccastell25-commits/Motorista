@@ -17,12 +17,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 button[hidden],.sheet[hidden],#nav[hidden],#rbar[hidden]{display:none!important}
 #app{height:100%;display:flex;flex-direction:column}
 /* ---- HUD ---- */
-#hud{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 7px;background:linear-gradient(#1b120a,#110b06);border-bottom:1px solid rgba(184,146,79,.45)}
+#hud{flex:none;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 10px;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 5px;background:linear-gradient(#1b120a,#110b06);border-bottom:1px solid rgba(184,146,79,.45)}
 #spd{display:flex;align-items:baseline;gap:8px;min-width:0}
-#spdV{font:800 62px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right;color:var(--ink)}
+#spdV{font:800 54px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right;color:var(--ink)}
 #spd small{font-size:18px;font-weight:700;color:#c9b38a}
 #signBtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none}
-#sign{width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:#fff;border:7px solid #d71f1f;color:#111;font:800 27px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#sign{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fff;border:6px solid #d71f1f;color:#111;font:800 24px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 #sign.man{border-color:var(--gold)}
 #sign.none{background:#2a2118;border-color:#5b4a30;color:#7d6a48}
 #signT{font-size:9.5px;font-weight:800;letter-spacing:.14em;color:var(--mute)}
@@ -53,6 +53,16 @@ button[hidden],.sheet[hidden],#nav[hidden],#rbar[hidden]{display:none!important}
 #recen{border-color:var(--blue)!important;color:var(--blue)!important}
 #bView{font-size:16px;letter-spacing:.02em}
 #bCancel{border-color:var(--red)!important;color:#ff9c90!important}
+/* ---- tela cheia: o mapa ocupa tudo e o HUD vira uma plaquinha flutuante ---- */
+#app.full #hud{position:absolute;z-index:650;left:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:16px;border:1.5px solid rgba(184,146,79,.55);background:rgba(14,10,6,.88);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#app.full #hud #info{display:none}
+#app.full #spdV{font-size:40px}
+#app.full #spd small{font-size:13px}
+#app.full #sign{width:44px;height:44px;font-size:18px;border-width:5px}
+#app.full #signT{display:none}
+#app.full #nav{top:calc(82px + env(safe-area-inset-top,0px))}
+#app.full #lctl{top:calc(92px + env(safe-area-inset-top,0px))}
+#app.full #mapWrap.hasnav .cbar{top:calc(156px + env(safe-area-inset-top,0px))}
 /* ---- manobra e resumo da rota ---- */
 #nav{position:absolute;z-index:620;left:10px;right:10px;top:10px;display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:64px;border-radius:14px;background:rgba(14,36,52,.94);border:1.5px solid rgba(56,182,255,.7);box-shadow:0 4px 12px rgba(0,0,0,.55)}
 #navI{flex:none;width:44px;height:44px;display:grid;place-items:center;color:#8fd4ff}
@@ -108,6 +118,7 @@ button[hidden],.sheet[hidden],#nav[hidden],#rbar[hidden]{display:none!important}
       <button id="bCancel" type="button" aria-label="Cancelar a rota" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="mctl" class="cbar">
+      <button id="fs" type="button" aria-label="Mapa em tela cheia"><svg id="fsI" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button id="zIn" type="button" aria-label="Aproximar o mapa">+</button>
       <button id="zOut" type="button" aria-label="Afastar o mapa">−</button>
       <button id="recen" type="button" aria-label="Recentrar no meu local" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
@@ -287,6 +298,21 @@ $('theme').addEventListener('click', function(){
 });
 $('bView').addEventListener('click', function(){ S.view = (S.view + 1) % VIEWS.length; save('view', S.view); $('bView').textContent = VIEWS[S.view].n; if(!follow){ follow = true; $('recen').hidden = true; } camera(); });
 $('bView').textContent = VIEWS[S.view].n;
+/* tela cheia do mapa: usa a tela cheia do navegador quando existe (esconde a barra do navegador e as barras do rádio) e avisa o site que o incorpora */
+var FS_IN = '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', FS_OUT = '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>';
+function setFull(on){
+  S.full = !!on; $('app').classList.toggle('full', S.full); $('fsI').innerHTML = S.full ? FS_OUT : FS_IN;
+  $('fs').setAttribute('aria-label', S.full ? 'Sair da tela cheia' : 'Mapa em tela cheia');
+  try{
+    var el = document.documentElement;
+    if(S.full){ var rq = el.requestFullscreen || el.webkitRequestFullscreen; if(rq){ var pr = rq.call(el); if(pr && pr.catch) pr.catch(function(){}); } }
+    else if(document.fullscreenElement || document.webkitFullscreenElement){ var ex = document.exitFullscreen || document.webkitExitFullscreen; if(ex) ex.call(document); }
+  }catch(e){}
+  try{ if(window.parent !== window) window.parent.postMessage({painel: 'fullscreen', on: S.full}, '*'); }catch(e){}
+  setTimeout(function(){ map.resize(); }, 80); setTimeout(function(){ map.resize(); camera(); }, 400);
+}
+$('fs').addEventListener('click', function(){ setFull(!S.full); });
+document.addEventListener('fullscreenchange', function(){ if(!document.fullscreenElement && S.full) setFull(false); });      // saiu pelo gesto do sistema
 window.addEventListener('resize', function(){ map.resize(); });
 
 /* ===== GPS ===== */
