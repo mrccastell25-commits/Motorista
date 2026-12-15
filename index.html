@@ -74,6 +74,7 @@ button[hidden],.sheet[hidden],#nav[hidden],#rbar[hidden]{display:none!important}
 #rbar{position:absolute;z-index:610;left:70px;right:70px;bottom:26px;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(20,14,9,.92);border:1.5px solid rgba(184,146,79,.7);font-size:15px;font-weight:700;text-align:center}
 /* ---- painéis (destino, limite) ---- */
 .sheet{position:absolute;z-index:900;left:0;right:0;bottom:0;max-height:78%;overflow:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));background:#110b06;border-top:2px solid var(--gold2);box-shadow:0 -8px 22px rgba(0,0,0,.6)}
+#dest{top:0;bottom:auto;max-height:80%;border-top:0;border-bottom:2px solid var(--gold2);box-shadow:0 8px 22px rgba(0,0,0,.6);padding:12px 12px 14px}   /* no topo: o teclado do celular cobre a parte de baixo */
 .srow{display:flex;gap:8px;align-items:center}
 .srow input{flex:1;min-width:0;height:48px;padding:0 12px;border-radius:12px;border:1.5px solid rgba(184,146,79,.6);background:#1b130c;color:var(--ink);font-size:17px}
 .btn{min-height:48px;padding:0 16px;border-radius:12px;border:1.5px solid rgba(184,146,79,.7);background:linear-gradient(#3a2a1a,#231710);color:#ffd58a;font-weight:800;letter-spacing:.06em}
@@ -528,6 +529,7 @@ $('qx').addEventListener('click', function(){ $('dest').hidden = true; });
 $('bCancel').addEventListener('click', function(){ clearRoute(); follow = true; $('recen').hidden = true; camera(); });
 function search(){
   var q = $('q').value.trim(); if(!q) return;
+  $('q').blur();                                                                                       // fecha o teclado para os resultados ficarem visíveis
   $('qmsg').textContent = 'Buscando…'; $('qres').innerHTML = '';
   var u = NOMINATIM + '?format=jsonv2&limit=6&accept-language=pt-BR&q=' + encodeURIComponent(q);
   if(S.pos) u += '&viewbox=' + [S.pos.lon - 1, S.pos.lat + 1, S.pos.lon + 1, S.pos.lat - 1].join(',') + '&bounded=0';   // dá preferência a resultados perto de você
